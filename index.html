@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StickyBoard · Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3H7l3-3-1-5ZM12 12v8"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M4 19h16"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 19h16"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5V4ZM14 20v-5h5"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-note"><svg class="i"><use href="#i-note"/></svg></span>
+      <div><h1>StickyBoard</h1><p id="subtitle">0 notes</p></div>
+    </div>
+    <label class="search">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input id="search" placeholder="Search notes…  (Ctrl + K)" aria-label="Search notes" />
+      <button class="clear" id="clearSearch" hidden aria-label="Clear search"><svg class="i"><use href="#i-x"/></svg></button>
+    </label>
+    <button class="new-btn" id="newBtn"><svg class="i"><use href="#i-plus"/></svg> New note</button>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters" id="filters" aria-label="Filter by colour">
+      <button class="flt on" data-color="all">All</button>
+      <button class="flt dot" data-color="yellow" title="Yellow" style="--c:var(--yellow)"></button>
+      <button class="flt dot" data-color="pink" title="Pink" style="--c:var(--pink)"></button>
+      <button class="flt dot" data-color="mint" title="Mint" style="--c:var(--mint)"></button>
+      <button class="flt dot" data-color="blue" title="Blue" style="--c:var(--blue)"></button>
+      <button class="flt dot" data-color="lilac" title="Lilac" style="--c:var(--lilac)"></button>
+      <button class="flt dot" data-color="peach" title="Peach" style="--c:var(--peach)"></button>
+    </div>
+    <div class="tools">
+      <select id="sort" aria-label="Sort notes">
+        <option value="updated">Last edited</option>
+        <option value="created">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="title">Title A–Z</option>
+      </select>
+      <button class="tool" id="viewBtn" title="Grid / list view" aria-label="Switch view"><svg class="i"><use href="#i-list"/></svg></button>
+      <button class="tool" id="exportBtn" title="Export notes (backup)" aria-label="Export notes"><svg class="i"><use href="#i-download"/></svg></button>
+      <label class="tool" title="Import notes" aria-label="Import notes"><svg class="i"><use href="#i-upload"/></svg><input type="file" id="importFile" accept="application/json,.json" hidden /></label>
+    </div>
+  </div>
+
+  <main id="board" class="board grid" aria-live="polite"></main>
+
+  <div class="empty" id="empty" hidden>
+    <div class="empty-note"><svg class="i"><use href="#i-note"/></svg></div>
+    <h2 id="emptyTitle">No notes yet</h2>
+    <p id="emptyText">Click <b>New note</b> or press <kbd>N</kbd> to stick your first idea on the board.</p>
+  </div>
+
+  <!-- editor -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="editor" id="editor" role="dialog" aria-modal="true" aria-label="Edit note">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="ed-top">
+        <div class="ed-colors" id="edColors" aria-label="Note colour">
+          <button data-color="yellow" style="--c:var(--yellow)" title="Yellow"></button>
+          <button data-color="pink" style="--c:var(--pink)" title="Pink"></button>
+          <button data-color="mint" style="--c:var(--mint)" title="Mint"></button>
+          <button data-color="blue" style="--c:var(--blue)" title="Blue"></button>
+          <button data-color="lilac" style="--c:var(--lilac)" title="Lilac"></button>
+          <button data-color="peach" style="--c:var(--peach)" title="Peach"></button>
+        </div>
+        <button class="ed-btn" id="edPin" title="Pin to top" aria-label="Pin note"><svg class="i"><use href="#i-pin"/></svg></button>
+        <button class="ed-btn" id="edClose" title="Close (Esc)" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <input class="ed-title" id="edTitle" placeholder="Title" maxlength="80" />
+      <textarea class="ed-body" id="edBody" placeholder="Write your note…"></textarea>
+      <div class="ed-foot">
+        <span class="ed-info" id="edInfo"></span>
+        <span class="saved" id="saved"><svg class="i"><use href="#i-check"/></svg> Saved</span>
+        <button class="ed-btn" id="edCopy" title="Copy text" aria-label="Copy note text"><svg class="i"><use href="#i-copy"/></svg></button>
+        <button class="ed-btn danger" id="edDelete" title="Delete" aria-label="Delete note"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button class="done" id="edDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"><span id="toastText"></span><button id="undoBtn" hidden><svg class="i"><use href="#i-undo"/></svg> Undo</button></div>
+  <p class="keys"><kbd>N</kbd> new note · <kbd>Ctrl</kbd>+<kbd>K</kbd> search · <kbd>Esc</kbd> close · notes are saved in this browser automatically</p>
+
+  <script src="script.js"></script>
+</body>
+</html>
